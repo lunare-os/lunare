@@ -195,7 +195,7 @@ end
 
 -- Queue
 
-Queue = { _min_i = 0, _count = 0 }
+Queue = {}
 function Queue:put(val)
     self._count = self._count + 1
     self[self._min_i + self._count] = val
@@ -207,7 +207,9 @@ function Queue:get()
     end
     self._count = self._count - 1
     self._min_i = self._min_i + 1
-    return self[self._min_i]
+    local val = self[self._min_i]
+    self[self._min_i] = nil
+    return val
 end
 
 function Queue:size()
@@ -215,7 +217,7 @@ function Queue:size()
 end
 
 function Queue:new()
-    local o = {}
+    local o = { _min_i = 0, _count = 0 }
     self.__index = self
     setmetatable(o, self)
     return o
@@ -223,4 +225,29 @@ end
 
 -- Deque
 
+Deque = Queue:new()
+
+function Deque:put_left(val)
+    self._count = self._count + 1
+    self._min_i = self._min_i - 1
+    self[self._min_i + 1] = val
+end
+
+function Deque:get_right()
+    if self._count == 0 then
+        error("Queue is empty")
+    end
+    self._count = self._count - 1
+    local val = self[self._min_i + self._count + 1]
+    self[self._min_i + self._count + 1] = nil
+    return val
+end
+
 -- DefaultTable
+
+local function print_table(t)
+    for k, v in pairs(t) do
+        print(k, " : ", v)
+    end
+    print()
+end
