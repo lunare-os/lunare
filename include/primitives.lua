@@ -195,7 +195,12 @@ end
 
 -- Queue
 
-Queue = {}
+Queue = { _min_i = 0, _count = 0 }
+
+function Queue.__len(self)
+    return self._count
+end
+
 function Queue:put(val)
     self._count = self._count + 1
     self[self._min_i + self._count] = val
@@ -245,9 +250,28 @@ end
 
 -- DefaultTable
 
-local function print_table(t)
-    for k, v in pairs(t) do
-        print(k, " : ", v)
+DefaultTable = {}
+
+function DefaultTable:new(default)
+    local df
+    if type(default) ~= "function" then
+        df = function()
+            return default
+        end
+    else
+        df = default
     end
-    print()
+
+    local o = { _d = df }
+    local mt = {
+        __index = function(self, k)
+            if rawget(self, k) == nil then
+                rawset(self, k, rawget(self, "_d")())
+            end
+            return rawget(self, k)
+        end,
+    }
+    setmetatable(o, mt)
+
+    return o
 end
