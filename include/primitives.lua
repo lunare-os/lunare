@@ -51,11 +51,13 @@ function Set:clear()
     end
 end
 
--- function Set:update(...)
---     for _, b in pairs({ ... }) do
---         self = self:union(b)
---     end
--- end
+function Set:update(...)
+    for _, b in pairs({ ... }) do
+        for k, _ in pairs(self:union(b)) do
+            self[k] = true
+        end
+    end
+end
 
 -- function Set:intersection_update(...)
 --     for _, b in pairs({ ... }) do
